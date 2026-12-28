@@ -3,7 +3,7 @@
 Plugin Name: Tax GST
 Plugin URI: https://github.com/mindstellar/shopclass-plugin-tax-gst
 Description: No longer needed with Tax 0.4.0 or later, which has India GST built in: update Tax, then uninstall this plugin. Only for sites with an older Tax.
-Version: 0.2.4
+Version: 0.3.0
 Author: Navjot Tomer (Mindstellar)
 Author URI: https://mindstellar.com
 Short Name: tax-gst
