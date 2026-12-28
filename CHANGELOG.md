@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0
+
+Tax 0.4.0 has India GST built in, so this plugin is no longer needed.
+
+### Changed
+- With Tax 0.4.0 or later it does nothing, and a notice says it can be uninstalled.
+- With an older Tax it works as before, and a notice says to update Tax.
+- Without Tax, the notice says to install Tax 0.4.0 or later.
+
 ## 0.2.4
 
 ### Changed

@@ -5,7 +5,7 @@
   "modes": ["shop"],
   "categories": ["integrations"],
   "tags": ["billing", "shop", "tax", "gst", "india", "invoice", "checkout"],
-  "short_description": "India GST for the Tax plugin: CGST and SGST in the seller's state, IGST elsewhere, GSTIN and HSN on the invoice.",
+  "short_description": "No longer needed: Tax 0.4.0 has India GST built in. Only for sites with an older Tax.",
   "icon": "assets/icon.svg",
   "license": "GPL-3.0-or-later",
   "plugins": {

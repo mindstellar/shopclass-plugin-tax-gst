@@ -14,12 +14,25 @@ declare(strict_types=1);
 namespace mindstellar\taxgst;
 
 /**
- * The hooks: thin wrappers that hand the Tax plugin's filters to Split and Invoice.
+ * The hooks: thin wrappers that hand the Tax plugin's filters to Split and Invoice. They do
+ * nothing beside a Tax plugin that has India's GST rules built in.
  */
 final class Plugin
 {
+    /** Tells the Tax plugin that this version steps aside for its built-in rules. */
+    public const HANDS_OVER = true;
+
     public static function install(): void
     {
+    }
+
+    /**
+     * Whether the Tax plugin runs the GST rules itself. Asked on each call, so plugin load order
+     * does not matter.
+     */
+    public static function taxHasGst(): bool
+    {
+        return class_exists('mindstellar\\tax\\Plugin') && defined('mindstellar\\tax\\Plugin::INDIA_GST');
     }
 
     /**
@@ -32,7 +45,7 @@ final class Plugin
      */
     public static function parts($parts, $context = array())
     {
-        return is_array($context) ? Split::parts($parts, $context) : $parts;
+        return is_array($context) && !self::taxHasGst() ? Split::parts($parts, $context) : $parts;
     }
 
     /**
@@ -46,7 +59,7 @@ final class Plugin
      */
     public static function invoice($invoice, $order = null, $context = array())
     {
-        return is_array($invoice) && is_array($context) ? Invoice::apply($invoice, $context, $order) : $invoice;
+        return is_array($invoice) && is_array($context) && !self::taxHasGst() ? Invoice::apply($invoice, $context, $order) : $invoice;
     }
 
     /**
@@ -60,7 +73,7 @@ final class Plugin
      */
     public static function buyerId($check, $raw = '', $context = array())
     {
-        if (!is_array($check) || !is_array($context) || Split::intraState($context) === null) {
+        if (!is_array($check) || !is_array($context) || self::taxHasGst() || Split::intraState($context) === null) {
             return $check;
         }
         $value          = Gstin::normalise((string) $raw);
@@ -82,7 +95,27 @@ final class Plugin
     {
         return class_exists('mindstellar\\tax\\Plugin')
             ? null
-            : __('Tax GST needs the Tax plugin and does nothing without it. Install and enable Tax.', 'tax-gst');
+            : __('Tax GST does nothing without the Tax plugin. Install and enable Tax 0.4.0 or later, which has India GST built in.', 'tax-gst');
+    }
+
+    /**
+     * The text saying this plugin is no longer needed, or null.
+     */
+    public static function movedText(): ?string
+    {
+        return self::taxHasGst()
+            ? __('Tax GST is no longer needed: Tax has India GST built in. You can uninstall Tax GST.', 'tax-gst')
+            : null;
+    }
+
+    /**
+     * The text asking to update a Tax plugin without the GST rules, or null.
+     */
+    public static function updateTaxText(): ?string
+    {
+        return class_exists('mindstellar\\tax\\Plugin') && !self::taxHasGst()
+            ? __('Tax 0.4.0 has India GST built in. Update Tax, then uninstall Tax GST.', 'tax-gst')
+            : null;
     }
 
     /**
@@ -90,7 +123,7 @@ final class Plugin
      */
     public static function sellerStateText(): ?string
     {
-        if (!class_exists('mindstellar\\tax\\Plugin') || !function_exists('osc_settings_value')
+        if (!class_exists('mindstellar\\tax\\Plugin') || self::taxHasGst() || !function_exists('osc_settings_value')
             || strtoupper((string) osc_settings_value('tax', 'seller_country')) !== 'IN'
             || States::code((string) osc_settings_value('tax', 'seller_state')) !== null) {
             return null;
@@ -100,7 +133,7 @@ final class Plugin
     }
 
     /**
-     * Registers the two standing checks with core's notices; older cores use the page banner instead.
+     * Registers the standing checks with core's notices; older cores use the page banner instead.
      */
     public static function registerNotices(): bool
     {
@@ -115,14 +148,23 @@ final class Plugin
             'link'       => $link,
             'link_label' => __('Tax settings', 'tax-gst'),
         );
+        $plugins = array('link' => osc_admin_base_url(true) . '?page=plugins', 'link_label' => __('Plugins', 'tax-gst')) + $base;
         osc_add_admin_notice('warning', static fn (): string => (string) self::needsTaxText(), array(
             'id'   => 'tax_gst:needs_tax',
             'when' => static fn (): bool => self::needsTaxText() !== null,
-        ) + $base);
+        ) + $plugins);
         osc_add_admin_notice('warning', static fn (): string => (string) self::sellerStateText(), array(
             'id'   => 'tax_gst:seller_state',
             'when' => static fn (): bool => self::sellerStateText() !== null,
         ) + $base);
+        osc_add_admin_notice('info', static fn (): string => (string) self::movedText(), array(
+            'id'   => 'tax_gst:moved',
+            'when' => static fn (): bool => self::movedText() !== null,
+        ) + $plugins);
+        osc_add_admin_notice('info', static fn (): string => (string) self::updateTaxText(), array(
+            'id'   => 'tax_gst:update_tax',
+            'when' => static fn (): bool => self::updateTaxText() !== null,
+        ) + $plugins);
 
         return true;
     }
@@ -135,7 +177,7 @@ final class Plugin
         if (function_exists('osc_add_admin_notice')) {
             return;
         }
-        $text = self::needsTaxText() ?? self::sellerStateText();
+        $text = self::needsTaxText() ?? self::movedText() ?? self::sellerStateText() ?? self::updateTaxText();
         if ($text === null) {
             return;
         }

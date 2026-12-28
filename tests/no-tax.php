@@ -44,7 +44,7 @@ $notice = static function (): string {
 
     return (string) ob_get_clean();
 };
-check('the admin is told Tax is needed', str_contains($notice(), 'needs the Tax plugin'));
+check('the admin is told to install Tax 0.4.0', str_contains($notice(), 'does nothing without the Tax plugin') && str_contains($notice(), '0.4.0'));
 pin('the filters change nothing when nobody runs them', 'x', osc_apply_filter('tax_parts', 'x'));
 pin('and are only the three filters', array('tax_parts', 'tax_invoice', 'tax_buyer_id'), array_keys($GLOBALS['filters']));
 

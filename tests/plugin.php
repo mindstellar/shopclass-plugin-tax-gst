@@ -9,6 +9,7 @@
  * index.php hooks the Tax plugin's two filters and the admin notice.
  */
 
+putenv('SHOPCLASS_TAX=/nonexistent'); // these rules run beside an older Tax only
 require __DIR__ . '/lib/bootstrap.php';
 
 $GLOBALS['hooks'] = array();
@@ -46,13 +47,11 @@ $notice = static function (): string {
     return (string) ob_get_clean();
 };
 
-harness_section('with the Tax plugin');
-if (!class_exists('mindstellar\\tax\\Plugin')) {
-    eval('namespace mindstellar\\tax; final class Plugin {}');
-}
-pin('no notice for a seller outside India', '', $notice());
+harness_section('with an older Tax plugin');
+eval('namespace mindstellar\\tax; final class Plugin {}');
+check('a seller outside India is only told to update Tax', str_contains($notice(), 'Update Tax') && substr_count($notice(), 'flashmessage-warning') === 1);
 $GLOBALS['settings']['tax'] = array('seller_country' => 'IN', 'seller_state' => 'Delhi');
-pin('no notice for a known state', '', $notice());
+check('so is one in a known state', str_contains($notice(), 'Update Tax'));
 $GLOBALS['settings']['tax']['seller_state'] = 'Narnia';
 check('a notice for a state GST cannot place', str_contains($notice(), 'one of India'));
 pin('the parts filter splits', array('cgst', 'sgst'), array_column(osc_apply_filter('tax_parts', array(), ctx('Delhi', 'Delhi')), 'id'));
@@ -63,18 +62,23 @@ harness_section('with core notices');
 pin('no API, no registration', false, \mindstellar\taxgst\Plugin::registerNotices());
 $GLOBALS['notices'] = array();
 if (!function_exists('osc_add_admin_notice')) {
+    function osc_admin_base_url($with_index = false)
+    {
+        return 'index.php';
+    }
     function osc_add_admin_notice($type, $text, $options = array())
     {
         $GLOBALS['notices'][$options['id']] = array($type, $text, $options);
     }
 }
 pin('registers when core has the API', true, \mindstellar\taxgst\Plugin::registerNotices());
-pin('the two checks', array('tax_gst:needs_tax', 'tax_gst:seller_state'), array_keys($GLOBALS['notices']));
+pin('the four checks', array('tax_gst:needs_tax', 'tax_gst:seller_state', 'tax_gst:moved', 'tax_gst:update_tax'), array_keys($GLOBALS['notices']));
 $opts = $GLOBALS['notices']['tax_gst:seller_state'][2];
 pin('placed on the Tax link under Plugins', 'plugins/settings-page-tax', $opts['menu'] . '/' . $opts['submenu']);
 pin('named by source', 'Tax GST', $opts['source']);
 check('seller state fires for an unknown state', $opts['when']() && str_contains(($GLOBALS['notices']['tax_gst:seller_state'][1])(), 'one of India'));
 check('needs_tax stays quiet while Tax runs', !$GLOBALS['notices']['tax_gst:needs_tax'][2]['when']());
+check('nor is it said to be no longer needed', !$GLOBALS['notices']['tax_gst:moved'][2]['when']());
 $GLOBALS['settings']['tax']['seller_state'] = 'Delhi';
 check('seller state quiet for a known state', !$opts['when']());
 $GLOBALS['settings']['tax']['seller_state'] = 'Narnia';

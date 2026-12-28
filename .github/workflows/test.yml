@@ -45,12 +45,14 @@ jobs:
         uses: actions/checkout@v4
         with:
           path: plugin
+          fetch-depth: 0 # the integration test reads the last release from its tag
 
       - name: Check out the Tax plugin
         uses: actions/checkout@v4
         with:
           repository: mindstellar/shopclass-plugin-tax
           path: tax
+          fetch-depth: 0
 
       - name: Check out core
         uses: actions/checkout@v4

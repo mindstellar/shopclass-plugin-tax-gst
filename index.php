@@ -2,7 +2,7 @@
 /*
 Plugin Name: Tax GST
 Plugin URI: https://github.com/mindstellar/shopclass-plugin-tax-gst
-Description: India GST for the Tax plugin: CGST and SGST halves when the buyer is in the seller's state, IGST otherwise, the GSTIN and HSN on the invoice.
+Description: No longer needed with Tax 0.4.0 or later, which has India GST built in: update Tax, then uninstall this plugin. Only for sites with an older Tax.
 Version: 0.2.4
 Author: Navjot Tomer (Mindstellar)
 Author URI: https://mindstellar.com
@@ -42,7 +42,7 @@ spl_autoload_register(static function (string $class): void {
 
 osc_register_plugin(osc_plugin_path(__FILE__), array(Plugin::class, 'install'));
 
-// The filters are inert until the Tax plugin runs them; the notice appears when it is missing.
+// The filters do nothing beside a Tax plugin with India GST built in.
 osc_add_filter('tax_parts', array(Plugin::class, 'parts'), 10);
 osc_add_filter('tax_invoice', array(Plugin::class, 'invoice'), 10);
 osc_add_filter('tax_buyer_id', array(Plugin::class, 'buyerId'), 10);

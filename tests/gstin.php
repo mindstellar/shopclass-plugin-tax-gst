@@ -5,6 +5,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+putenv('SHOPCLASS_TAX=/nonexistent'); // these rules run beside an older Tax only
 require __DIR__ . '/lib/bootstrap.php';
 
 use mindstellar\taxgst\Gstin;

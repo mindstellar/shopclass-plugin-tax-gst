@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Tax GST 0.2.3\n"
+"Project-Id-Version: Tax GST 0.2.4\n"
 "Report-Msgid-Bugs-To: https://github.com/mindstellar/shopclass-plugin-tax-gst/issues\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -16,12 +16,16 @@ msgstr ""
 msgid "Buyer GSTIN state code"
 msgstr ""
 
-#: src/Plugin.php:72
+#: src/Plugin.php:85
 msgid "Enter a valid 15-character GSTIN, such as 27AAPFU0939F1ZV."
 msgstr ""
 
 #: src/Invoice.php:51
 msgid "No"
+msgstr ""
+
+#: src/Plugin.php:151
+msgid "Plugins"
 msgstr ""
 
 #: src/Invoice.php:51
@@ -32,15 +36,23 @@ msgstr ""
 msgid "Supply"
 msgstr ""
 
-#: src/Plugin.php:85
-msgid "Tax GST needs the Tax plugin and does nothing without it. Install and enable Tax."
+#: src/Plugin.php:117
+msgid "Tax 0.4.0 has India GST built in. Update Tax, then uninstall Tax GST."
 msgstr ""
 
-#: src/Plugin.php:99
+#: src/Plugin.php:98
+msgid "Tax GST does nothing without the Tax plugin. Install and enable Tax 0.4.0 or later, which has India GST built in."
+msgstr ""
+
+#: src/Plugin.php:107
+msgid "Tax GST is no longer needed: Tax has India GST built in. You can uninstall Tax GST."
+msgstr ""
+
+#: src/Plugin.php:132
 msgid "Tax GST: set the seller state under Plugins → Tax → Settings to one of India's states, so GST can be split into CGST and SGST."
 msgstr ""
 
-#: src/Plugin.php:116
+#: src/Plugin.php:149
 msgid "Tax settings"
 msgstr ""
 
